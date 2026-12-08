@@ -136,10 +136,8 @@ class SlurmBase:
         if self.cfg.pre_cmd is not None:
             header += f'{self.cfg.pre_cmd}; \\\n'
         if self.cfg.num_nodes == 1:
-            if self.cfg.gpus_per_node == 1:
-                header += 'python '
-            else:
-                header += f'torchrun --nnodes=1 --nproc_per_node={self.cfg.gpus_per_node} --rdzv_endpoint localhost:$TORCHRUN_PORT \\\n'
+            # dist_init() reads torchrun's RANK/WORLD_SIZE, so even one GPU needs torchrun.
+            header += f'torchrun --nnodes=1 --nproc_per_node={self.cfg.gpus_per_node} --rdzv_endpoint localhost:$TORCHRUN_PORT \\\n'
         elif self.cfg.num_nodes > 1:
             header += f'torchrun --nnodes={self.cfg.num_nodes} --nproc_per_node={self.cfg.gpus_per_node} --rdzv_id $RANDOM --rdzv_backend c10d --rdzv_endpoint $head_node_ip:$TORCHRUN_PORT \\\n'  # noqa: E501
         else:
@@ -170,10 +168,7 @@ class SlurmBase:
         os.makedirs(self.run_dir, exist_ok=True)
 
         if self.cfg.interactive:
-            print(f'python -m {self.cfg.entrance} yaml={self.yaml_path}')
-            print(
-                f'torchrun --nnodes=1 --nproc_per_node={self.cfg.gpus_per_node} -m {self.cfg.entrance} yaml={self.yaml_path}'
-            )
+            print(f'torchrun --nnodes=1 --nproc_per_node={self.cfg.gpus_per_node} -m {self.cfg.entrance} config_path={self.config_path}')
         else:
             with open(self.bash_script_path, 'w') as f:
                 f.write(self.generate_bash_script())

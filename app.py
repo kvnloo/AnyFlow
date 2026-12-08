@@ -10,6 +10,7 @@ import gc
 import hashlib
 import html
 import json
+import math
 import os
 import pathlib
 import random
@@ -223,8 +224,12 @@ if not MOCK:
         with av.open(str(path)) as container:
             stream = container.streams.video[0]
             fps = float(stream.average_rate or FPS)
+            # H3 resamples the reference to FPS and keeps the first NUM_FRAMES; stop decoding once those are covered.
+            max_frames = math.ceil(NUM_FRAMES * fps / FPS) + 1
             for frame in container.decode(stream):
                 frames.append(frame.to_image().convert("RGB"))
+                if len(frames) >= max_frames:
+                    break
         return MiniMaxH3VideoReference(frames=frames, fps=fps)
 
     def _make_faststart(raw_path: str, out_path: str) -> str:

@@ -2,7 +2,7 @@ accelerate==1.10.0
 datasets
 decord2
 detectron2@git+https://github.com/facebookresearch/detectron2.git
-diffusers==0.38.0
+diffusers==0.39.0
 dreamsim
 einops==0.8.1
 ftfy

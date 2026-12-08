@@ -21,12 +21,12 @@ import numpy as np
 from filelock import FileLock
 
 
-def encode_video(video, fps, output_path, audio=None, audio_sample_rate=None, video_chunks_number=1):
-    """Publish complete videos once, serializing writers of the same path."""
+def encode_video(video, fps, output_path, audio=None, audio_sample_rate=None, video_chunks_number=1, overwrite=False):
+    """Publish complete videos once, serializing writers of the same path; overwrite=True replaces an existing video."""
     output_path = os.fspath(output_path)
     os.makedirs(os.path.dirname(os.path.abspath(output_path)), exist_ok=True)
     with FileLock(output_path + '.lock'):
-        if os.path.exists(output_path):
+        if os.path.exists(output_path) and not overwrite:
             return
 
         from diffusers.utils.export_utils import encode_video as diffusers_encode_video

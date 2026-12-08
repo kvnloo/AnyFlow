@@ -123,7 +123,7 @@ def inference_wan_t2v(save_dir):
     ).to('cuda')
 
     video = pipeline(prompt=prompt, height=480, width=832, num_frames=81, num_inference_steps=4, guidance_scale=1.0, generator=torch.Generator('cpu').manual_seed(1)).frames[0]
-    encode_video(video, fps=16, output_path=os.path.join(save_dir, 'wan_t2v.mp4'))
+    encode_video(video, fps=16, output_path=os.path.join(save_dir, 'wan_t2v.mp4'), overwrite=True)
 
 @torch.inference_mode()
 def inference_h3_t2va(save_dir):
@@ -147,7 +147,7 @@ def inference_h3_t2va(save_dir):
     )
 
     result = pipeline(prompt=prompt, height=768, width=1344, num_frames=124, num_inference_steps=4, generator=torch.Generator('cpu').manual_seed(1), output_type='pil', output=['videos', 'audio', 'sampling_rate'])
-    encode_video(result['videos'][0], fps=24, output_path=os.path.join(save_dir, 'h3_t2va.mp4'), audio=result['audio'][0], audio_sample_rate=result['sampling_rate'])
+    encode_video(result['videos'][0], fps=24, output_path=os.path.join(save_dir, 'h3_t2va.mp4'), audio=result['audio'][0], audio_sample_rate=result['sampling_rate'], overwrite=True)
 
 
 @torch.inference_mode()
@@ -177,7 +177,7 @@ def inference_h3_ref2va(save_dir):
     )
 
     result = pipeline(prompt=prompt, references=references, height=768, width=1344, num_frames=124, num_inference_steps=4, generator=torch.Generator('cpu').manual_seed(1), output_type='pil', output=['videos', 'audio', 'sampling_rate'])
-    encode_video(result['videos'][0], fps=24, output_path=os.path.join(save_dir, 'h3_ref2va.mp4'), audio=result['audio'][0], audio_sample_rate=result['sampling_rate'])
+    encode_video(result['videos'][0], fps=24, output_path=os.path.join(save_dir, 'h3_ref2va.mp4'), audio=result['audio'][0], audio_sample_rate=result['sampling_rate'], overwrite=True)
 
 
 if __name__ == '__main__':

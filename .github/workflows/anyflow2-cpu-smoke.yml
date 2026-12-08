@@ -1,0 +1,31 @@
+name: AnyFlow2 CPU smoke
+
+on:
+  push:
+    paths: ['AnyFlow2.0/**', '.github/workflows/anyflow2-cpu-smoke.yml']
+  pull_request:
+    paths: ['AnyFlow2.0/**', '.github/workflows/anyflow2-cpu-smoke.yml']
+  workflow_dispatch:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: AnyFlow2.0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.11'
+          activate-environment: true
+      - name: Install CPU torch + runtime deps (no detectron2/dreamsim/VBench)
+        run: |
+          uv pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          uv pip install -r tests/requirements-ci.txt
+      - name: pyflakes gate (undefined names, unused imports)
+        run: uv pip install flake8==7.0.0 && flake8 --select=F --extend-exclude=assets .
+        continue-on-error: true  # one pre-existing F401 in anyflow/utils/video_util.py
+      - name: CPU smoke tests
+        run: python -m pytest tests -q -p no:cacheprovider

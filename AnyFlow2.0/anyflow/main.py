@@ -103,7 +103,7 @@ class BaseTrainer:
                     if is_main_process():
                         if os.path.exists(os.path.join(save_root_dir, 'eval_results.json')) or os.path.exists(os.path.join(save_root_dir, 'eval_job.json')):
                             get_logger().info(f'Skip external evaluation for {benchmark_name}; eval_results.json or eval_job.json already exists in {save_root_dir}.')
-                        elif self.cfg['val']['eval_cfg'][benchmark_name].get('env'):
+                        elif self.cfg['val']['eval_cfg'][benchmark_name].get('env') and shutil.which('sbatch'):
                             script_path = write_eval_script(
                                 self.cfg, benchmark_name, save_root_dir, eval_env=self.cfg['val']['eval_cfg'][benchmark_name]['env']
                             )

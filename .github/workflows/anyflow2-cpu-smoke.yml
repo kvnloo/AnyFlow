@@ -19,6 +19,7 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: '3.11'
+          activate-environment: true
       - name: Install CPU torch + runtime deps (no detectron2/dreamsim/VBench)
         run: |
           uv pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu

@@ -53,17 +53,19 @@ def install():
     logging.info("AnyFlow2: MiniMax-H3 output layer can now read a basis head")
 
 
-def wrapper(executor, *args, **kwargs):
-    """Carries the workflow's head and stream shifts into the output layer for one model call."""
-    options = kwargs.get("transformer_options") or {}
-    head = options.get("anyflow2_head")
+def wrapper(executor, x, timestep, context, transformer_options, *args, **kwargs):
+    """Carries the workflow's head and stream shifts into the output layer for one model call.
+
+    MiniMax-H3 hands its DIFFUSION_MODEL wrappers ``transformer_options`` positionally, not as a keyword.
+    """
+    head = transformer_options.get("anyflow2_head")
     state = None if head is None else (
         head,
-        float(options.get("minimax_h3_sigma_shift_video", SHIFT_VIDEO)),
-        float(options.get("minimax_h3_sigma_shift_audio", SHIFT_AUDIO)),
+        float(transformer_options.get("minimax_h3_sigma_shift_video", SHIFT_VIDEO)),
+        float(transformer_options.get("minimax_h3_sigma_shift_audio", SHIFT_AUDIO)),
     )
     token = ACTIVE_STATE.set(state)
     try:
-        return executor(*args, **kwargs)
+        return executor(x, timestep, context, transformer_options, *args, **kwargs)
     finally:
         ACTIVE_STATE.reset(token)
